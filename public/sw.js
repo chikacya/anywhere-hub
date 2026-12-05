@@ -1,14 +1,15 @@
-const CACHE_NAME = "anywhere-hub-shell-v46-routing-fix";
+const CACHE_NAME = "anywhere-hub-shell-v49-mobile-dock";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=20261015-routing-fix2",
-  "./app.js?v=20261015-routing-fix2",
+  "./styles.css?v=20261206-ui-v4",
+  "./app.js?v=20261206-ui-v3",
   "./manifest.webmanifest?v=logo-original",
   "./report-worker.js",
-  "./startup-selector.css?v=3",
+  "./startup-selector.css?v=20261206-ui-v3",
   "./lib/startup-core.mjs",
   "./lib/startup-selector.mjs?v=20261015-routing-fix2",
+  "./lib/module-package.mjs",
   "./icons/startup-ads.png",
   "./lib/arrs.mjs",
   "./lib/attribution.mjs",
@@ -16,13 +17,46 @@ const SHELL = [
   "./lib/normalize.mjs",
   "./lib/parser.mjs",
   "./lib/zip.mjs",
-  "./lib/mitm-updates.mjs?v=20261015-routing-fix2",
   "./icons/anywhere-hub-mark.svg?v=logo-original",
   "./icons/anywhere-hub-180.png?v=logo-original",
   "./icons/anywhere-hub-192.png?v=logo-original",
   "./icons/anywhere-hub-512.png?v=logo-original",
   "./icons/anywhere-hub-maskable-512.png?v=logo-original",
 ];
+
+function putInCache(request, response) {
+  if (!response || !response.ok) return Promise.resolve();
+  const copy = response.clone();
+  return caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+}
+
+function staleWhileRevalidate(event) {
+  const network = fetch(event.request)
+    .then((response) => {
+      if (response.ok) return putInCache(event.request, response).then(() => response);
+      return response;
+    })
+    .catch(() => null);
+
+  event.waitUntil(network);
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || network.then((res) => res || Response.error()))
+  );
+}
+
+function networkFirst(event) {
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -37,30 +71,34 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
   if (url.searchParams.has("t")) return;
+
   if (url.origin === self.location.origin) {
-    if (event.request.mode === "navigate") {
-      event.respondWith(fetch(event.request).then((response) => {
-        if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone())));
-        return response;
-      }).catch(() => caches.match(event.request)));
+    // 仅对只读目录快照 API 启用 SWR，确保二次进站图标与列表 0ms 瞬出且后台静默更新
+    if (url.pathname === "/api/catalog/common" || url.pathname === "/api/catalog/mitm") {
+      staleWhileRevalidate(event);
       return;
     }
-    event.respondWith(caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((response) => {
-        if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone())));
-        return response;
-      }).catch(() => cached);
-      if (cached) event.waitUntil(network);
-      return cached || network;
-    }));
+    if (url.pathname.startsWith("/api/")) return;
+    if (event.request.mode === "navigate") {
+      networkFirst(event);
+      return;
+    }
+    staleWhileRevalidate(event);
     return;
   }
-  if (url.hostname === "raw.githubusercontent.com" || url.hostname === "api.github.com") {
-    event.respondWith(fetch(event.request).then((response) => {
-      if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone())));
-      return response;
-    }).catch(() => caches.match(event.request)));
+
+  if (url.hostname === "raw.githubusercontent.com") {
+    // 具体规则/模块源码与常用规则索引走 SWR，详情与首屏命中缓存时 0ms 返回并后台校验更新
+    if (/\.(?:amod|amrs|arrs)$/i.test(url.pathname) || /\/rules\/common\/index\.json$/i.test(url.pathname)) {
+      staleWhileRevalidate(event);
+      return;
+    }
+    networkFirst(event);
+    return;
+  }
+
+  if (url.hostname === "api.github.com") {
+    networkFirst(event);
   }
 });
