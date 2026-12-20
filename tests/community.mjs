@@ -16,7 +16,16 @@ assert.equal(communityEntries({ version: 1, plugins: [] }).length, 0);
 assert.deepEqual(communityEntries({ version: 1, plugins: [plugin, plugin, { ...plugin, id: 'bad', url: 'javascript:alert(1)' }] }), [plugin]);
 
 function element() {
-  return { children: [], append(...children) { this.children.push(...children); }, replaceChildren() { this.children = []; }, setAttribute() {} };
+  const listeners = new Map();
+  return {
+    children: [],
+    classList: new Set(),
+    append(...children) { this.children.push(...children); },
+    replaceChildren() { this.children = []; },
+    setAttribute() {},
+    addEventListener(type, listener) { listeners.set(type, listener); },
+    dispatchEvent(event) { listeners.get(event.type)?.(event); },
+  };
 }
 const list = element();
 const status = element();
@@ -24,6 +33,7 @@ const doc = { querySelector: selector => selector === '#communityList' ? list : 
 const entries = await loadCommunity(async () => Response.json(fixture));
 assert.equal(renderCommunity(doc, entries), 1);
 const card = list.children[0];
+assert.equal(card.children[0].children[0].className, 'resource-icon fallback-icon anywhere');
 const heading = card.children[0].children[1];
 const actions = card.children[2].children[1];
 assert.equal(card.className, 'res-card');
@@ -41,5 +51,30 @@ assert.equal(renderCommunity(doc, entries, '仅用于测试'), 1);
 assert.equal(renderCommunity(doc, entries, 'no-match'), 0);
 assert.equal(list.children.length, 0);
 assert.match(status.textContent, /0 \/ 1/);
+
+const iconUrl = 'https://example.org/plugin.png';
+const iconEntry = { ...plugin, icon: iconUrl };
+const withIcon = { version: 1, plugins: [iconEntry] };
+assert.deepEqual(await (await communityCatalog(async () => Response.json(withIcon), 'https://example.org/community.json')).json(), withIcon);
+renderCommunity(doc, communityEntries(withIcon));
+const [image, fallback] = list.children[0].children[0].children[0].children;
+assert.equal(image.src, iconUrl);
+assert.equal(image.referrerPolicy, 'no-referrer');
+assert.equal(fallback.className, 'fallback-icon anywhere');
+assert.equal(image.classList.has('ready'), false);
+image.dispatchEvent(new Event('load'));
+assert.equal(image.classList.has('ready'), true);
+
+renderCommunity(doc, [iconEntry]);
+const [brokenImage, brokenFallback] = list.children[0].children[0].children[0].children;
+brokenImage.dispatchEvent(new Event('error'));
+assert.equal(brokenImage.hidden, true);
+assert.equal(brokenFallback.className, 'fallback-icon anywhere');
+for (const icon of [null, 'http://example.org/icon.png', 'https:icon.png', 'https://user@example.org/icon.png', 'javascript:alert(1)']) {
+  assert.equal(renderCommunity(doc, [{ ...plugin, icon }]), 1);
+  const rendered = list.children[0].children[0].children[0];
+  assert.equal(rendered.className, 'resource-icon fallback-icon anywhere');
+  assert.equal(rendered.children.length, 0);
+}
 await assert.rejects(loadCommunity(async () => new Response('', { status: 503 })), /unavailable/);
 console.log('Community catalog, validation, display and original subscription link passed');

@@ -11,12 +11,13 @@
     <meta name="description" content="Anywhere 的规则集、MITM 模块与本地隐私报告转换工具。" />
     <title>Anywhere Hub</title>
     <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
-    <link rel="manifest" href="./manifest.webmanifest?v=logo-original" />
-    <link rel="icon" href="./icons/anywhere-hub-mark.svg?v=logo-original" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/anywhere-hub-180.png?v=logo-original" />
-    <link rel="stylesheet" href="./styles.css?v=20261220-mobile-layout" />
+    <link rel="manifest" href="./manifest.webmanifest?v=logo-obsidian" />
+    <link rel="icon" href="./icons/anywhere-hub-mark-light.svg?v=logo-porcelain" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="./icons/anywhere-hub-mark.svg?v=logo-obsidian" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="./icons/anywhere-hub-180.png?v=logo-obsidian" />
+    <link rel="stylesheet" href="./styles.css?v=20261220-theme-logo" />
     <link rel="stylesheet" href="./startup-selector.css?v=20261206-ui-v3" />
-    <script type="module" src="./app.js?v=20261220-catalog-search"></script>
+    <script type="module" src="./app.js?v=20261220-obsidian"></script>
   </head>
   <body>
     <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -28,7 +29,7 @@
     <div class="header-wrap">
       <header class="site-header" role="banner">
         <a class="brand" href="#library" data-nav-brand aria-label="Anywhere Hub，返回规则库">
-          <img class="brand-mark" src="./icons/anywhere-hub-mark.svg?v=logo-original" width="42" height="42" alt="" />
+          <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-text">
             <strong>Anywhere Hub</strong>
             <span>规则 · 模块 · 本地转换</span>

@@ -1,5 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Anywhere Hub">
-  <rect width="512" height="512" rx="116" fill="#007aff"/>
-  <path fill="#fff" d="M256 98c14 0 27 8 34 20l136 238c12 21-3 48-27 48H113c-24 0-39-27-27-48l136-238c7-12 20-20 34-20Zm0 79-77 142h58l19-35 19 35h58l-77-142Z"/>
-  <circle cx="256" cy="343" r="22" fill="#fff"/>
+  <defs>
+    <linearGradient id="bg" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#172236"/>
+      <stop offset="55%" stop-color="#0c121e"/>
+      <stop offset="100%" stop-color="#060910"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#3892ff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0c121e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3ecfa"/>
+    </linearGradient>
+    <linearGradient id="c-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#56abff"/>
+      <stop offset="100%" stop-color="#0066e5"/>
+    </linearGradient>
+    <linearGradient id="c-bot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2153a3" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#102e63" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="core-well" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2580f7"/>
+      <stop offset="100%" stop-color="#004fc4"/>
+    </linearGradient>
+    <filter id="drop" x="-18%" y="-18%" width="136%" height="142%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000614" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#6cb4ff" stroke-opacity="0.22" stroke-width="3"/>
+
+  <g transform="translate(256 256) scale(1.0) translate(-256 -256)">
+    <g filter="url(#drop)" transform="translate(256 308) scale(4.25)">
+      <path d="M 23.938,0.707 C 23.945,0.465 24,0.234 24,-0.008 c 0,-13.258 -10.742,-24 -24,-24 s -24,10.742 -24,24 c 0,0.242 0.055,0.473 0.062,0.715 C -28.621,2.344 -32,6.754 -32,11.992 c 0,6.625 5.371,12 12,12 L 20,24 c 6.625,0 12,-5.371 12,-12 C 32,6.75 28.617,2.344 23.938,0.707 Z" fill="url(#c-bot)"/>
+    </g>
+
+    <g filter="url(#drop)" transform="translate(256 268) scale(4.55)">
+      <path d="M 23.938,0.707 C 23.945,0.465 24,0.234 24,-0.008 c 0,-13.258 -10.742,-24 -24,-24 s -24,10.742 -24,24 c 0,0.242 0.055,0.473 0.062,0.715 C -28.621,2.344 -32,6.754 -32,11.992 c 0,6.625 5.371,12 12,12 L 20,24 c 6.625,0 12,-5.371 12,-12 C 32,6.75 28.617,2.344 23.938,0.707 Z" fill="url(#c-mid)"/>
+    </g>
+
+    <g filter="url(#drop)" transform="translate(256 226) scale(4.85)">
+      <path d="M 23.938,0.707 C 23.945,0.465 24,0.234 24,-0.008 c 0,-13.258 -10.742,-24 -24,-24 s -24,10.742 -24,24 c 0,0.242 0.055,0.473 0.062,0.715 C -28.621,2.344 -32,6.754 -32,11.992 c 0,6.625 5.371,12 12,12 L 20,24 c 6.625,0 12,-5.371 12,-12 C 32,6.75 28.617,2.344 23.938,0.707 Z" fill="url(#c-top)"/>
+    </g>
+
+    <!-- Precision Cobalt Aperture + Crisp Ceramic Center Node (100% compatible without mask) -->
+    <g transform="translate(256 238) rotate(45)">
+      <rect x="-34" y="-34" width="68" height="68" rx="19" fill="url(#core-well)"/>
+      <circle cx="0" cy="0" r="11" fill="#ffffff"/>
+    </g>
+  </g>
 </svg>

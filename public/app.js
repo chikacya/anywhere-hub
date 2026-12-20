@@ -1,5 +1,5 @@
 import { initializeStartupSelector } from "./lib/startup-selector.mjs?v=20261015-routing-fix2";
-import { loadCommunity, renderCommunity } from "./lib/community.mjs?v=3";
+import { loadCommunity, renderCommunity } from "./lib/community.mjs?v=4";
 import { buildArrsFiles, targetsToRules } from "./lib/arrs.mjs";
 import { displayBundleName } from "./lib/bundle-names.mjs";
 import { createZip } from "./lib/zip.mjs";
@@ -2138,7 +2138,7 @@ function resourceIcon(fallback, iconUrl = "") {
   const fallbackMarkup =
     fallback === "globe"
       ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.1 2.4 3.1 5.2 3.1 8.5s-1 6.1-3.1 8.5c-2.1-2.4-3.1-5.2-3.1-8.5s1-6.1 3.1-8.5Z"/></svg>`
-      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 18.5 12 4l7 14.5-3.6-1.8H8.6L5 18.5Z"/><path d="M9.2 14.2h5.6"/></svg>`;
+      : "";
   if (!iconUrl) return `<span class="resource-icon fallback-icon ${fallback}" aria-hidden="true">${fallbackMarkup}</span>`;
   // data: Base64 图标直接标记 ready，跳过 opacity:0 -> load 闪烁
   const immediate = iconUrl.startsWith("data:");

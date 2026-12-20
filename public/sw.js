@@ -1,16 +1,16 @@
-const CACHE_NAME = "anywhere-hub-shell-v54-mobile-layout";
+const CACHE_NAME = "anywhere-hub-shell-v56-theme-logo";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=20261220-mobile-layout",
-  "./app.js?v=20261220-catalog-search",
-  "./manifest.webmanifest?v=logo-original",
+  "./styles.css?v=20261220-theme-logo",
+  "./app.js?v=20261220-obsidian",
+  "./manifest.webmanifest?v=logo-obsidian",
   "./report-worker.js",
   "./startup-selector.css?v=20261206-ui-v3",
   "./lib/startup-core.mjs",
   "./lib/startup-selector.mjs?v=20261015-routing-fix2",
   "./lib/module-package.mjs",
-  "./lib/community.mjs?v=3",
+  "./lib/community.mjs?v=4",
   "./icons/startup-ads.png",
   "./lib/arrs.mjs",
   "./lib/attribution.mjs",
@@ -18,11 +18,13 @@ const SHELL = [
   "./lib/normalize.mjs",
   "./lib/parser.mjs",
   "./lib/zip.mjs",
-  "./icons/anywhere-hub-mark.svg?v=logo-original",
-  "./icons/anywhere-hub-180.png?v=logo-original",
-  "./icons/anywhere-hub-192.png?v=logo-original",
-  "./icons/anywhere-hub-512.png?v=logo-original",
-  "./icons/anywhere-hub-maskable-512.png?v=logo-original",
+  "./icons/anywhere-hub-mark.svg?v=logo-obsidian",
+  "./icons/anywhere-hub-mark-light.svg?v=logo-porcelain",
+  "./icons/anywhere-hub-180.png?v=logo-obsidian",
+  "./icons/anywhere-hub-192.png?v=logo-obsidian",
+  "./icons/anywhere-hub-512.png?v=logo-obsidian",
+  "./icons/anywhere-hub-maskable.svg?v=logo-obsidian",
+  "./icons/anywhere-hub-maskable-512.png?v=logo-obsidian",
 ];
 
 function putInCache(request, response) {
