@@ -14,9 +14,9 @@
     <link rel="manifest" href="./manifest.webmanifest?v=logo-original" />
     <link rel="icon" href="./icons/anywhere-hub-mark.svg?v=logo-original" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/anywhere-hub-180.png?v=logo-original" />
-    <link rel="stylesheet" href="./styles.css?v=20261206-ui-v4" />
+    <link rel="stylesheet" href="./styles.css?v=20261220-mobile-layout" />
     <link rel="stylesheet" href="./startup-selector.css?v=20261206-ui-v3" />
-    <script type="module" src="./app.js?v=20261206-ui-v3"></script>
+    <script type="module" src="./app.js?v=20261220-catalog-search"></script>
   </head>
   <body>
     <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -250,7 +250,7 @@
               <circle cx="10.8" cy="10.8" r="5.8" />
               <path d="m15.2 15.2 4.2 4.2" />
             </svg>
-            <input id="mitmSearch" type="search" autocomplete="off" placeholder="搜索模块、别名（B站/油管）、作者或开屏应用…" />
+            <input id="mitmSearch" type="search" autocomplete="off" placeholder="搜索模块、作者、别名、域名或开屏应用…" />
             <kbd class="search-kbd" aria-hidden="true">/</kbd>
           </label>
           <div class="command-actions">
@@ -288,6 +288,11 @@
         </div>
 
         <div id="mitmList" class="card-grid" aria-live="polite"></div>
+        <section class="community-section" aria-labelledby="communityTitle">
+          <div class="page-head"><div class="page-head-copy"><h2 id="communityTitle">社区模块</h2><p>由第三方作者维护，安装和更新直接使用作者的订阅地址。</p></div></div>
+          <p id="communityStatus" class="list-caption-inline" role="status">正在加载社区模块…</p>
+          <div id="communityList" class="card-grid"></div>
+        </section>
       </section>
 
       <!-- ==================== 视图三：隐私报告 ==================== -->

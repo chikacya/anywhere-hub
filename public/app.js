@@ -1,4 +1,5 @@
 import { initializeStartupSelector } from "./lib/startup-selector.mjs?v=20261015-routing-fix2";
+import { loadCommunity, renderCommunity } from "./lib/community.mjs?v=3";
 import { buildArrsFiles, targetsToRules } from "./lib/arrs.mjs";
 import { displayBundleName } from "./lib/bundle-names.mjs";
 import { createZip } from "./lib/zip.mjs";
@@ -92,6 +93,7 @@ const els = {
   refreshMitm: document.querySelector("#refreshMitm"),
   mitmStatus: document.querySelector("#mitmStatus"),
   mitmSearch: document.querySelector("#mitmSearch"),
+  communityStatus: document.querySelector("#communityStatus"),
   mitmSortBtns: [...document.querySelectorAll("[data-mitm-sort]")],
   mitmCatBtns: [...document.querySelectorAll("[data-mitm-cat]")],
   catAllCount: document.querySelector("#catAllCount"),
@@ -153,6 +155,11 @@ let selectedRuleUrls = new Set();
 let mitmScripts = [];
 let mitmCat = "all";
 let mitmSort = "default";
+let communityEntries;
+let communityRequest;
+let communityUnavailable = false;
+let communityRenderedQuery;
+let communityMatches = 0;
 let bk7Files = [];
 let bk7Groups = [];
 let bk7VisibleCount = BK7_PAGE_SIZE;
@@ -514,6 +521,7 @@ function activateTab(name, { updateHash = true } = {}) {
     if (activeLibrary() === "bk7") void loadBk7();
   }
   if (name === "mitm") {
+    if (communityEntries === undefined) void refreshCommunity();
     void hydrateMitmMetadata(mitmScripts);
     scheduleDetailWarmup("mitm");
   }
@@ -929,12 +937,14 @@ function mapMitmCatalogEntries(resources) {
       versionKind: metadata.moduleVersion ? "module-v1" : undefined,
       module: metadata.module || "",
       description: metadata.description || "",
+      hosts: metadata.hosts,
       metadataLoaded: true,
     }))
     .sort((a, b) => a.title.localeCompare(b.title, "zh-CN"));
 }
 
 async function loadMitm({ force = false } = {}) {
+  if (force) void refreshCommunity();
   setLoading(els.refreshMitm, true, "同步中…");
   els.mitmStatus.textContent = "正在同步 GitHub main/mitm...";
   const hasRealMitm = () => mitmScripts.some((s) => !s.synthetic);
@@ -1086,9 +1096,9 @@ function matchMitmScript(script, query) {
   if (!query) return { matched: true, reason: "" };
   const parsed = parseMitmDescription(script.description);
   const aliases = MODULE_ALIASES[script.name] || [];
-  const cachedHosts = detailSourceCache.get(script.path)?.hosts || [];
+  const hosts = script.hosts ?? detailSourceCache.get(script.path)?.hosts ?? [];
   const titleHit = `${script.title} ${script.name} ${script.filename}`.toLowerCase().includes(query);
-  const hostHit = cachedHosts.find((h) => h.toLowerCase().includes(query));
+  const hostHit = hosts.find((h) => h.toLowerCase().includes(query));
   const aliasHit = aliases.find((a) => a.toLowerCase().includes(query));
   const sourceHit = parsed.source.toLowerCase().includes(query);
   const descHit = (script.description || "").toLowerCase().includes(query);
@@ -1098,6 +1108,26 @@ function matchMitmScript(script, query) {
   if (!titleHit && aliasHit) return { matched: true, reason: `别名命中 · ${aliasHit}` };
   if (!titleHit && sourceHit) return { matched: true, reason: `署名命中 · ${parsed.source}` };
   return { matched: true, reason: "" };
+}
+
+function refreshCommunity() {
+  if (communityRequest) return communityRequest;
+  communityRequest = loadCommunity(fetch)
+    .then((entries) => {
+      communityEntries = entries;
+      communityUnavailable = false;
+      communityRenderedQuery = undefined;
+      renderMitm();
+    })
+    .catch(() => {
+      if (communityEntries === undefined) {
+        communityUnavailable = true;
+        els.communityStatus.textContent = "社区目录暂不可用，请稍后同步重试";
+        renderMitm();
+      }
+    })
+    .finally(() => { communityRequest = undefined; });
+  return communityRequest;
 }
 
 function renderMitm() {
@@ -1132,6 +1162,10 @@ function renderMitm() {
 
   const query = els.mitmSearch.value.trim().toLowerCase();
   renderStartupFeatured(collection, query);
+  if (communityEntries !== undefined && communityRenderedQuery !== query) {
+    communityMatches = renderCommunity(document, communityEntries, query);
+    communityRenderedQuery = query;
+  }
 
   const regularScripts = mitmScripts.filter((s) => s.path !== "mitm/StartupAds.amrs");
   els.catAllCount.textContent = String(regularScripts.length);
@@ -1206,14 +1240,21 @@ function renderMitm() {
     fragment.append(card);
   }
 
-  if (!results.length && regularScripts.length) {
-    fragment.append(emptyState("没有匹配的 MITM 模块", "重置筛选", () => {
+  const startupMatch = query && collection && (
+    matchMitmScript(collection, query).matched ||
+    startupSelector?.catalog.apps.some(app => `${app.label} ${app.id}`.toLowerCase().includes(query))
+  );
+  const hasOtherMatches = communityMatches || startupMatch;
+  const communitySettled = communityEntries !== undefined || communityUnavailable;
+  if (!results.length && regularScripts.length && !hasOtherMatches && (!query || communitySettled)) {
+    const message = query && !communityUnavailable ? "没有匹配的模块" : "没有匹配的独立模块";
+    fragment.append(emptyState(message, "重置筛选", () => {
       mitmCat = "all";
       els.mitmSearch.value = "";
       for (const b of els.mitmCatBtns) b.classList.toggle("active", b.dataset.mitmCat === "all");
       renderMitm();
     }));
-  } else if (!results.length) {
+  } else if (!results.length && !regularScripts.length && !hasOtherMatches) {
     fragment.append(emptyState("正在加载 MITM 模块…"));
   }
 
@@ -1951,6 +1992,7 @@ async function hydrateResourceMetadata(resources, type, force) {
     const nextVersionKind = metadata.moduleVersion ? "module-v1" : undefined;
     const nextModule = metadata.module || "";
     const nextDesc = metadata.description || prev.description || "";
+    const nextHosts = metadata.hosts ?? prev.hosts;
     const isDiff =
       prev.title !== nextTitle ||
       prev.iconUrl !== nextIcon ||
@@ -1959,6 +2001,7 @@ async function hydrateResourceMetadata(resources, type, force) {
       (prev.version || "") !== nextVersion ||
       (prev.module || "") !== nextModule ||
       (prev.description || "") !== nextDesc ||
+      JSON.stringify(prev.hosts) !== JSON.stringify(nextHosts) ||
       !prev.metadataLoaded;
     if (!isDiff) continue;
     resources[index] = {
@@ -1971,6 +2014,7 @@ async function hydrateResourceMetadata(resources, type, force) {
       versionKind: nextVersionKind,
       module: nextModule,
       description: nextDesc,
+      hosts: nextHosts,
       metadataLoaded: true,
     };
     changed = true;
@@ -2036,6 +2080,7 @@ function catalogHasChanges(type, catalog) {
         ((resource.sourceVersion || "") !== (metadata.version || "") ||
           (resource.module || "") !== (metadata.module || "") ||
           (resource.description || "") !== (metadata.description || "") ||
+          JSON.stringify(resource.hosts) !== JSON.stringify(metadata.hosts) ||
           (resource.path !== "mitm/StartupAds.amrs" && resource.version !== (metadata.moduleVersion || metadata.version || "")) ||
           (resource.reject?.rawUrl || "") !== (metadata.reject ? `${RAW_BASE}/${metadata.reject}` : "")))
     );

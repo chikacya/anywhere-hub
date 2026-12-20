@@ -1,5 +1,6 @@
 import {moduleAPI} from './module-api.mjs';
 import {startupAPI} from './startup-api.mjs';
+import {communityCatalog} from './community.mjs';
 import { DurableObject } from "cloudflare:workers";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -51,6 +52,10 @@ export default {
     const startup = await startupAPI(request, env, ctx);
     if (startup) return startup;
     const url = new URL(request.url);
+    if (url.pathname === '/api/catalog/community') {
+      if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });
+      return communityCatalog(fetch, `${RAW_BASE}/hub/community.json`);
+    }
     const catalogKind = url.pathname.match(/^\/api\/catalog\/(common|mitm)$/)?.[1];
     if (catalogKind) {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { allow: "GET" } });

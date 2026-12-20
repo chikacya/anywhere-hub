@@ -427,6 +427,10 @@ code, .mono { font-family: var(--font-mono); font-size: 0.91em; }
   max-width: 680px;
 }
 .page-head-controls { flex: 0 0 auto; }
+.community-section { margin-top: 36px; }
+.community-section .page-head { margin-bottom: 12px; }
+.community-section h2 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.025em; }
+.community-section .list-caption-inline { margin-bottom: 12px; }
 
 .title-with-pill { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .trust-pill {
@@ -1332,6 +1336,8 @@ body.modal-open { overflow: hidden; }
    响应式适配（<=820px 窄屏底部浮动 Dock + 双列卡片 + 贴底半窗抽屉）
    ========================================================================== */
 @media (max-width: 820px) {
+  html { scrollbar-gutter: stable; }
+  body { min-width: 0; }
   .header-wrap { padding: max(10px, env(safe-area-inset-top)) 14px 0; }
   .site-header { height: 58px; padding: 0 12px 0 13px; border-radius: 18px; grid-template-columns: minmax(0, 1fr) auto; }
   .brand { gap: 10px; }
@@ -1342,6 +1348,9 @@ body.modal-open { overflow: hidden; }
 
   .page-container { padding: 18px 14px calc(104px + env(safe-area-inset-bottom)); }
   .page-head { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .community-section { margin-top: 28px; }
+  .community-section .page-head { margin-bottom: 10px; }
+  .community-section .list-caption-inline { margin-bottom: 10px; }
   .page-head-controls .segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .page-head-controls > .btn { align-self: flex-start; height: 32px; padding: 0 11px; font-size: 12px; }
 
@@ -1400,7 +1409,7 @@ body.modal-open { overflow: hidden; }
     right: auto;
     bottom: calc(12px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    width: min(312px, calc(100vw - 56px));
+    width: min(312px, calc(100% - 56px));
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
@@ -1489,7 +1498,6 @@ body.modal-open { overflow: hidden; }
   .card-grid { gap: 8px; }
   .res-card { padding: 10px; }
   .res-card-btns { grid-template-columns: 1fr; }
-  .res-card-btns .btn.ghost-detail { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

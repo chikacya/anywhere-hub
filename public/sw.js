@@ -1,15 +1,16 @@
-const CACHE_NAME = "anywhere-hub-shell-v49-mobile-dock";
+const CACHE_NAME = "anywhere-hub-shell-v54-mobile-layout";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=20261206-ui-v4",
-  "./app.js?v=20261206-ui-v3",
+  "./styles.css?v=20261220-mobile-layout",
+  "./app.js?v=20261220-catalog-search",
   "./manifest.webmanifest?v=logo-original",
   "./report-worker.js",
   "./startup-selector.css?v=20261206-ui-v3",
   "./lib/startup-core.mjs",
   "./lib/startup-selector.mjs?v=20261015-routing-fix2",
   "./lib/module-package.mjs",
+  "./lib/community.mjs?v=3",
   "./icons/startup-ads.png",
   "./lib/arrs.mjs",
   "./lib/attribution.mjs",
